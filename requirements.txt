@@ -1,7 +1,12 @@
-asgiref==3.12.1
 Django==6.1
-djangorestframework==3.18.0
+djangorestframework==3.18.1
+djangorestframework_simplejwt==5.5.1
 psycopg2-binary==2.9.12
 python-dotenv==1.2.3
-sqlparse==0.6.0
-tzdata==2026.3
+pillow==12.3.0
+django-filter==26.1
+drf-yasg==1.21.15
+stripe==15.6.1
+celery==5.6.3
+redis==8.1.0
+eventlet==0.41.2
