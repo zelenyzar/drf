@@ -1,0 +1,15 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.env
+.coverage
+celerybeat-schedule
+celerybeat.pid
+*.rdb
+db.sqlite3
+.idea/
+.vscode/
+.git/
+README.md
