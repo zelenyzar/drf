@@ -1,17 +1,25 @@
-from django.core.serializers import serialize
 from django.db import transaction
 from rest_framework import status
-from rest_framework.generics import (CreateAPIView, DestroyAPIView,
-                                     ListAPIView, RetrieveAPIView,
-                                     UpdateAPIView, get_object_or_404)
+from rest_framework.generics import (
+    CreateAPIView,
+    DestroyAPIView,
+    ListAPIView,
+    RetrieveAPIView,
+    UpdateAPIView,
+    get_object_or_404,
+)
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from materials.models import Course, Lesson, Subscription
 from materials.pagination import MyPagination
-from materials.serializer import (CourseDetailSerializer, CourseSerializer,
-                                  LessonSerializer, SubscriptionSerializer)
+from materials.serializer import (
+    CourseDetailSerializer,
+    CourseSerializer,
+    LessonSerializer,
+    SubscriptionSerializer,
+)
 from materials.task import mailing
 from users.permissions import IsModer, IsOwner
 
@@ -29,23 +37,14 @@ class CourseViewSet(ModelViewSet):
     def perform_update(self, serializer):
         course = serializer.save()
 
-        subscribers = (
-            Subscription.objects
-            .filter(course=course)
-            .select_related("user")
-        )
+        subscribers = Subscription.objects.filter(course=course).select_related("user")
 
-        emails = [
-            sub.user.email
-            for sub in subscribers
-            if sub.user.email
-        ]
+        emails = [sub.user.email for sub in subscribers if sub.user.email]
 
         for email in emails:
             mailing.delay(email=email, course_id=course.id)
 
         return course
-
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)

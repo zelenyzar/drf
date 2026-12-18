@@ -59,7 +59,9 @@ class Command(BaseCommand):
             else:
                 self.stdout.write(
                     self.style.WARNING(
-                        f"Платёж уже существует (user={user.id}, course={paid_course.id if paid_course else None}, lesson={paid_lesson.id if paid_lesson else None})"
+                        f"Платёж уже существует (user={user.id}, "
+                        f"course={paid_course.id if paid_course else None}, "
+                        f"lesson={paid_lesson.id if paid_lesson else None})"
                     )
                 )
 
