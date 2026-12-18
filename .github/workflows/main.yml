@@ -2,11 +2,26 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, docker_compose]
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Установка зависимостей
+        run: pip install -r requirements.txt
+      - name: Линт
+        run: flake8 .
+
   tests:
     runs-on: ubuntu-latest
+    needs: lint
     services:
       postgres:
         image: postgres:16-alpine
@@ -55,6 +70,4 @@ jobs:
           script: |
             cd /home/deploy/drf
             git pull origin main
-            docker compose down
             docker compose up --build -d
-          
