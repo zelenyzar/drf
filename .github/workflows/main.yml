@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Установка зависимостей
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt flake8
       - name: Линт
         run: flake8 .
 
