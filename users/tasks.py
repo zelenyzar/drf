@@ -1,10 +1,12 @@
+import logging
+from datetime import timedelta
+
 from celery import shared_task
 from django.conf import settings
 from django.utils import timezone
-from datetime import timedelta
-import logging
 
 logger = logging.getLogger(__name__)
+
 
 @shared_task
 def deactivate_inactive_users():
@@ -14,6 +16,7 @@ def deactivate_inactive_users():
     """
     User = settings.AUTH_USER_MODEL
     from django.apps import apps
+
     UserModel = apps.get_model(User)
 
     now = timezone.now()

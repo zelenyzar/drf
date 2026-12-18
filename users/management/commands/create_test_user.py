@@ -30,15 +30,13 @@ class Command(BaseCommand):
             raise CommandError(f"Пользователь с email {email} уже существует.")
 
         if is_superuser:
-            user = User.objects.create_superuser(email=email, password=password)
+            User.objects.create_superuser(email=email, password=password)
             self.stdout.write(self.style.SUCCESS(f"Суперпользователь: {email}"))
         elif is_staff:
-            user = User.objects.create_user(
-                email=email, password=password, is_staff=True
-            )
+            User.objects.create_user(email=email, password=password, is_staff=True)
             self.stdout.write(self.style.SUCCESS(f"Staff: {email}"))
         else:
-            user = User.objects.create_user(email=email, password=password)
+            User.objects.create_user(email=email, password=password)
             self.stdout.write(self.style.SUCCESS(f"Пользователь: {email}"))
 
         self.stdout.write(f"Пароль: {password}")
