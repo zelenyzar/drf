@@ -11,6 +11,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
     expose:
       - "5432"
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -23,14 +24,15 @@ services:
       - redis_data:/data
     expose:
       - "6379"
+    restart: unless-stopped
 
   web:
     build: .
-    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && python manage.py loaddata fixtures/data_groups.json && python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && python manage.py loaddata fixtures/data_groups.json && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
     env_file:
       - .env
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     depends_on:
       db:
         condition: service_healthy
@@ -38,6 +40,8 @@ services:
         condition: service_started
     volumes:
       - .:/app
+      - static_volume:/app/staticfiles
+    restart: unless-stopped
 
   celery:
     build: .
@@ -51,6 +55,7 @@ services:
         condition: service_started
     volumes:
       - .:/app
+    restart: unless-stopped
 
   celery-beat:
     build: .
@@ -62,7 +67,21 @@ services:
         condition: service_started
     volumes:
       - .:/app
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_volume:/app/staticfiles
+    depends_on:
+      - web
+    restart: unless-stopped
+
 
 volumes:
   postgres_data:
   redis_data:
+  static_volume:
